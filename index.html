@@ -76,6 +76,123 @@
 									<li>3] Bowls</li>
 									<li>3] Glass</li>
 								</ol>
+								<!-- 1. Razorpay Checkout Script -->
+<script src="https://razorpay.com"></script>
+
+<!-- 2. Store & Cart Widget -->
+<div id="mini-store-widget" style="font-family: sans-serif; max-width: 700px; margin: 20px auto; border: 1px solid #e2e8f0; border-radius: 10px; padding: 20px; background: #ffffff;">
+  
+  <h3 style="margin-top: 0;">Products</h3>
+  <div style="display: flex; flex-wrap: wrap; gap: 15px; margin-bottom: 25px;">
+    
+    <!-- Product 1 -->
+    <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px; flex: 1; min-width: 180px;">
+      <h4 style="margin: 0 0 8px;">Classic T-Shirt</h4>
+      <p style="margin: 0 0 12px; color: #475569;">₹499</p>
+      <button onclick="storeAddToCart('Classic T-Shirt', 499)" style="background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; width: 100%;">
+        Add to Cart
+      </button>
+    </div>
+
+    <!-- Product 2 -->
+    <div style="border: 1px solid #cbd5e1; border-radius: 8px; padding: 15px; flex: 1; min-width: 180px;">
+      <h4 style="margin: 0 0 8px;">Coffee Mug</h4>
+      <p style="margin: 0 0 12px; color: #475569;">₹299</p>
+      <button onclick="storeAddToCart('Coffee Mug', 299)" style="background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 5px; cursor: pointer; width: 100%;">
+        Add to Cart
+      </button>
+    </div>
+
+  </div>
+
+  <!-- Cart Summary -->
+  <div style="background: #f8fafc; border-top: 2px solid #e2e8f0; padding: 15px; border-radius: 6px;">
+    <h4 style="margin: 0 0 10px;">Your Cart</h4>
+    <ul id="store-cart-list" style="padding-left: 20px; margin: 0 0 15px; color: #334155;">
+      <li>Your cart is empty.</li>
+    </ul>
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+      <strong style="font-size: 18px;">Total: ₹<span id="store-cart-total">0</span></strong>
+      <div>
+        <button onclick="storeClearCart()" style="background: #ef4444; color: #fff; border: none; padding: 10px 14px; border-radius: 5px; cursor: pointer; margin-right: 8px;">
+          Clear
+        </button>
+        <button onclick="storePayNow()" style="background: #16a34a; color: #fff; border: none; padding: 10px 18px; border-radius: 5px; cursor: pointer; font-weight: bold;">
+          Pay Now
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 3. Cart & Payment Logic -->
+<script>
+  let storeCart = JSON.parse(localStorage.getItem('embeddedStoreCart')) || [];
+
+  function storeAddToCart(name, price) {
+    const item = storeCart.find(i => i.name === name);
+    if (item) {
+      item.qty += 1;
+    } else {
+      storeCart.push({ name, price, qty: 1 });
+    }
+    storeRenderCart();
+  }
+
+  function storeClearCart() {
+    storeCart = [];
+    storeRenderCart();
+  }
+
+  function storeRenderCart() {
+    localStorage.setItem('embeddedStoreCart', JSON.stringify(storeCart));
+    const list = document.getElementById('store-cart-list');
+    const totalEl = document.getElementById('store-cart-total');
+    
+    if (storeCart.length === 0) {
+      list.innerHTML = '<li>Your cart is empty.</li>';
+      totalEl.textContent = '0';
+      return;
+    }
+
+    list.innerHTML = '';
+    let total = 0;
+    storeCart.forEach(item => {
+      total += item.price * item.qty;
+      const li = document.createElement('li');
+      li.textContent = `${item.name} × ${item.qty} — ₹${item.price * item.qty}`;
+      list.appendChild(li);
+    });
+    totalEl.textContent = total;
+  }
+
+  function storePayNow() {
+    const totalAmount = storeCart.reduce((sum, item) => sum + (item.price * item.qty), 0);
+    if (totalAmount === 0) {
+      alert("Please add at least one item to your cart.");
+      return;
+    }
+
+    const options = {
+      key: "YOUR_RAZORPAY_KEY_ID", // Paste your Razorpay Key ID here
+      amount: totalAmount * 100,   // Amount in paise
+      currency: "INR",
+      name: "Your Brand Name",
+      description: "Website Order",
+      handler: function (response) {
+        alert("Payment successful! ID: " + response.razorpay_payment_id);
+        storeClearCart();
+      },
+      theme: { color: "#2563eb" }
+    };
+
+    const rzp = new Razorpay(options);
+    rzp.open();
+  }
+
+  storeRenderCart();
+</script>
+
 							</div>
 						</section>
 						<section class="spotlight">
